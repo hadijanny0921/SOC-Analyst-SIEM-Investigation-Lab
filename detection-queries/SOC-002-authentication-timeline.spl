@@ -1,0 +1,4 @@
+index=windows_security (EventCode=4625 OR EventCode=4624) "SOC-TestUser"
+| eval Status=if(EventCode=4625,"Failed Login","Successful Login")
+| table _time host EventCode Status
+| sort 0 _time

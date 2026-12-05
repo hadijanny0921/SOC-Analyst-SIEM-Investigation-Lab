@@ -1,0 +1,4 @@
+index=windows_security
+| stats count AS Total by EventCode
+| sort -Total
+| head 10

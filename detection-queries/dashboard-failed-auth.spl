@@ -1,0 +1,2 @@
+index=windows_security EventCode=4625
+| stats count AS Failed_Logins

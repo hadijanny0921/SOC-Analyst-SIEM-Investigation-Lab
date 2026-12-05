@@ -1,0 +1,2 @@
+index=windows_security
+| stats count AS Total_Events

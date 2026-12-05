@@ -1,0 +1,4 @@
+index=windows_security EventCode IN (4720,4726,4731,4732,4733,4734)
+| eval Activity=case(EventCode=4720,"Account Created",EventCode=4726,"Account Deleted",EventCode=4731,"Group Created",EventCode=4732,"Member Added to Group",EventCode=4733,"Member Removed from Group",EventCode=4734,"Group Deleted")
+| table _time host EventCode Activity
+| sort 0 -_time

@@ -1,0 +1,4 @@
+index=windows_security EventCode=4625 "SOC-TestUser"
+| stats count AS Failed_Attempts earliest(_time) AS First_Attempt latest(_time) AS Last_Attempt by host
+| where Failed_Attempts >= 5
+| convert ctime(First_Attempt) ctime(Last_Attempt)

@@ -1,0 +1,8 @@
+index=windows_security EventCode=4625
+| rex field=_raw "Account For Which Logon Failed:\s+Security ID:\s+[^\r\n]+\s+Account Name:\s+(?<Target_Account>[^\r\n]+)"
+| eval Target_Account=trim(Target_Account)
+| bin _time span=15m
+| stats count AS Failed_Attempts by _time host Target_Account
+| where Failed_Attempts >= 5
+| sort 0 -_time
+| table _time Target_Account host Failed_Attempts

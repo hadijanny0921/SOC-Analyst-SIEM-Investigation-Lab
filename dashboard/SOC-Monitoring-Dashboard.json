@@ -1,0 +1,253 @@
+{
+    "title": "SOC Security Monitoring Dashboard",
+    "description": "Centralized security monitoring dashboard for Windows security events, authentication activity, potential brute-force attempts, and account management changes. Designed to support Tier 1 SOC analyst monitoring, threat detection, and incident investigation using Splunk SPL.",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "-24h@h,now",
+                "token": "global_time"
+            },
+            "title": "Global Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showProgressBar": true
+            }
+        }
+    },
+    "visualizations": {
+        "viz_BHciFO20": {
+            "dataSources": {
+                "primary": "ds_yY4NvlXf"
+            },
+            "description": "Top 10 Windows security event codes by frequency",
+            "title": "Security Event Distribution",
+            "type": "splunk.bar"
+        },
+        "viz_MDcjgqgt": {
+            "dataSources": {
+                "primary": "ds_0iZ7b4hP"
+            },
+            "description": "Hourly successful and failed Windows authentication events",
+            "title": "Authentication Activity Over Time",
+            "type": "splunk.line"
+        },
+        "viz_OgTtyCvX": {
+            "dataSources": {
+                "primary": "ds_be9y3zBN"
+            },
+            "description": "Successful Windows authentication events (4624)",
+            "options": {
+                "majorColor": "#22C55E"
+            },
+            "title": "Successful Authentications",
+            "type": "splunk.singlevalue"
+        },
+        "viz_RhoJQtw7": {
+            "containerOptions": {},
+            "dataSources": {
+                "primary": "ds_mIhkuAOO"
+            },
+            "description": "Windows security events within the selected time range",
+            "options": {
+                "majorColor": "#38BDF8"
+            },
+            "title": "Total Security Events",
+            "type": "splunk.singlevalue"
+        },
+        "viz_UxcW0mGz": {
+            "dataSources": {
+                "primary": "ds_qd0PpcKW"
+            },
+            "description": "Accounts with five or more failed authentication attempts per 15-minute interval",
+            "title": "Potential Brute-Force Activity",
+            "type": "splunk.table"
+        },
+        "viz_nkwjyyvN": {
+            "dataSources": {
+                "primary": "ds_lvis7MQF"
+            },
+            "description": "Windows account lifecycle and security group membership changes",
+            "title": "Account Management Activity",
+            "type": "splunk.table"
+        },
+        "viz_zn9HOowG": {
+            "dataSources": {
+                "primary": "ds_qOFtRhVc"
+            },
+            "description": "Failed Windows authentication events (4625)",
+            "options": {
+                "majorColor": "#EF4444"
+            },
+            "title": "Failed Authentications",
+            "type": "splunk.singlevalue"
+        }
+    },
+    "dataSources": {
+        "ds_0iZ7b4hP": {
+            "name": "Authentication Activity Search",
+            "options": {
+                "query": "index=windows_security (EventCode=4624 OR EventCode=4625)\n| eval Status=if(EventCode=4624,\"Successful\",\"Failed\")\n| timechart span=1h count by Status"
+            },
+            "type": "ds.search"
+        },
+        "ds_be9y3zBN": {
+            "name": "Search_2",
+            "options": {
+                "query": "index=windows_security EventCode=4624\n| stats count AS Successful_Logins"
+            },
+            "type": "ds.search"
+        },
+        "ds_lvis7MQF": {
+            "name": "Account Management Activity Search",
+            "options": {
+                "query": "index=windows_security EventCode IN (4720,4726,4731,4732,4733,4734)\n| eval Activity=case(EventCode=4720,\"Account Created\",EventCode=4726,\"Account Deleted\",EventCode=4731,\"Group Created\",EventCode=4732,\"Member Added to Group\",EventCode=4733,\"Member Removed from Group\",EventCode=4734,\"Group Deleted\")\n| table _time host EventCode Activity\n| sort 0 -_time"
+            },
+            "type": "ds.search"
+        },
+        "ds_mIhkuAOO": {
+            "name": "Search_1",
+            "options": {
+                "query": "index=windows_security\n| stats count AS Total_Events"
+            },
+            "type": "ds.search"
+        },
+        "ds_qOFtRhVc": {
+            "name": "Data source name Failed Authentications Search",
+            "options": {
+                "query": "index=windows_security EventCode=4625\n| stats count AS Failed_Logins"
+            },
+            "type": "ds.search"
+        },
+        "ds_qd0PpcKW": {
+            "name": "Brute Force Activity Search",
+            "options": {
+                "query": "index=windows_security EventCode=4625\n| rex field=_raw \"Account For Which Logon Failed:\\s+Security ID:\\s+[^\\r\\n]+\\s+Account Name:\\s+(?<Target_Account>[^\\r\\n]+)\"\n| eval Target_Account=trim(Target_Account)\n| bin _time span=15m\n| stats count AS Failed_Attempts by _time host Target_Account\n| where Failed_Attempts >= 5\n| sort 0 -_time\n| table _time Target_Account host Failed_Attempts"
+            },
+            "type": "ds.search"
+        },
+        "ds_yY4NvlXf": {
+            "name": "Security Event Distribution Search",
+            "options": {
+                "query": "index=windows_security\n| stats count AS Total by EventCode\n| sort -Total\n| head 10"
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "height": 960,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_RhoJQtw7",
+                        "position": {
+                            "h": 192,
+                            "w": 623,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_OgTtyCvX",
+                        "position": {
+                            "h": 192,
+                            "w": 457,
+                            "x": 623,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_zn9HOowG",
+                        "position": {
+                            "h": 192,
+                            "w": 360,
+                            "x": 1080,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_MDcjgqgt",
+                        "position": {
+                            "h": 400,
+                            "w": 720,
+                            "x": 0,
+                            "y": 192
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_BHciFO20",
+                        "position": {
+                            "h": 400,
+                            "w": 720,
+                            "x": 720,
+                            "y": 192
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_UxcW0mGz",
+                        "position": {
+                            "h": 197,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 592
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_nkwjyyvN",
+                        "position": {
+                            "h": 400,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 789
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "Security Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    }
+}

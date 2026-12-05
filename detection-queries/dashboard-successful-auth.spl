@@ -1,0 +1,2 @@
+index=windows_security EventCode=4624
+| stats count AS Successful_Logins
