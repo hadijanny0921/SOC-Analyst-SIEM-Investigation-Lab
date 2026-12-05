@@ -36,5 +36,5 @@ I used Event ID 4625, regex field extraction, aggregation by target account and 
 - Failed logons alone do not prove malicious activity; successful logons after failures are an investigation lead, not proof of compromise.
 - Group membership changes in this lab did not grant administrator privileges.
 - The detection regex assumes the observed English Windows event format.
-- The actual Dashboard Studio JSON export is not included; configuration notes and queries are provided instead.
+- The Dashboard Studio JSON configuration is included in the dashboard folder, allowing the monitoring dashboard to be recreated in a compatible Splunk Enterprise environment.
 - Screenshots are sanitized copies of lab evidence; test account labels are intentionally retained. No raw log export or credentials are included.
